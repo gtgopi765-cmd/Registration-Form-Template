@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Form</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+  * { font-family: 'DM Sans', sans-serif; }
+  .field-error { border-color: #ef4444 !important; }
+  .error-msg { color: #ef4444; font-size: 0.78rem; margin-top: 4px; display: none; }
+  .error-msg.visible { display: block; }
+  .success-border { border-color: #22c55e !important; }
+  .form-input {
+    width: 100%; padding: 10px 14px; border: 2px solid #d1cfc8; border-radius: 10px;
+    background: #faf9f6; outline: none; transition: all 0.2s; font-size: 0.95rem; color: #2d2a24;
+  }
+  .form-input:focus { border-color: #8b7e6a; box-shadow: 0 0 0 3px rgba(139,126,106,0.15); }
+  .form-input::placeholder { color: #a09a8e; }
+  .photo-upload {
+    width: 100px; height: 100px; border-radius: 50%; border: 2px dashed #d1cfc8;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    overflow: hidden; transition: all 0.2s; background: #f5f3ee;
+  }
+  .photo-upload:hover { border-color: #8b7e6a; background: #edeae3; }
+  .photo-upload img { width: 100%; height: 100%; object-fit: cover; }
+  .radio-label, .checkbox-label {
+    display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 16px;
+    border: 2px solid #d1cfc8; border-radius: 10px; transition: all 0.2s; background: #faf9f6;
+  }
+  .radio-label:hover, .checkbox-label:hover { border-color: #8b7e6a; }
+  .radio-label.selected, .checkbox-label.selected { border-color: #8b7e6a; background: #f0ece4; }
+  input[type="radio"], input[type="checkbox"] { accent-color: #8b7e6a; width: 16px; height: 16px; }
+  .multi-select-container { position: relative; }
+  .multi-select-display {
+    min-height: 44px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    cursor: pointer; padding: 8px 12px;
+  }
+  .skill-tag {
+    background: #e8e4db; color: #4a4639; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.8rem; display: flex; align-items: center; gap: 4px;
+  }
+  .skill-tag button { background: none; border: none; cursor: pointer; color: #7a7468; font-size: 1rem; line-height: 1; }
+  .dropdown-list {
+    position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 2px solid #d1cfc8;
+    border-radius: 10px; max-height: 180px; overflow-y: auto; z-index: 50; display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+  .dropdown-list.open { display: block; }
+  .dropdown-item {
+    padding: 10px 14px; cursor: pointer; transition: background 0.15s; display: flex;
+    align-items: center; gap: 8px; font-size: 0.9rem;
+  }
+  .dropdown-item:hover { background: #f5f3ee; }
+  .dropdown-item.selected { background: #edeae3; font-weight: 600; }
+  .btn-submit {
+    background: #5c5345; color: #fff; padding: 13px 36px; border-radius: 12px; border: none;
+    font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.25s;
+  }
+  .btn-submit:hover { background: #4a4238; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(92,83,69,0.3); }
+  .btn-reset {
+    background: transparent; color: #8b7e6a; padding: 13px 36px; border-radius: 12px;
+    border: 2px solid #d1cfc8; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-reset:hover { border-color: #8b7e6a; background: #f5f3ee; }
+  .toast {
+    position: fixed; top: 20px; right: 20px; padding: 16px 24px; border-radius: 12px;
+    color: #fff; font-weight: 600; z-index: 999; transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1); box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.success { background: #22c55e; }
+  .toast.error { background: #ef4444; }
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .animate-in { animation: fadeInUp 0.5s ease forwards; }
+  .section-card {
+    background: #fff; border-radius: 16px; padding: 28px; margin-bottom: 20px;
+    border: 1px solid #e8e4db; box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .section-title { font-size: 1.05rem; font-weight: 700; color: #4a4639; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto" style="background: linear-gradient(145deg, #f5f3ee 0%, #e8e4db 50%, #ddd8cd 100%);">
+   <div class="max-w-2xl mx-auto px-4 py-10"><!-- Header -->
+    <div class="text-center mb-8 animate-in">
+     <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4" style="background:#5c5345;"><i data-lucide="clipboard-list" style="color:#fff; width:28px; height:28px;"></i>
+     </div>
+     <h1 id="formTitle" class="text-3xl font-bold" style="color:#2d2a24;">Registration Form</h1>
+     <p class="mt-2" style="color:#8b7e6a;">Fill in your details below</p>
+    </div>
+    <form id="regForm" novalidate><!-- Personal Info -->
+     <div class="section-card animate-in" style="animation-delay:0.05s;">
+      <div class="section-title">
+       <i data-lucide="user" style="width:18px;height:18px;color:#8b7e6a;"></i> Personal Information
+      </div><!-- Photo -->
+      <div class="flex flex-col items-center mb-6"><label class="photo-upload" id="photoLabel"> <input type="file" accept="image/*" id="photoInput" class="hidden"> <span id="photoPlaceholder"><i data-lucide="camera" style="width:32px;height:32px;color:#a09a8e;"></i></span> <img id="photoPreview" class="hidden" alt="Profile photo preview"> </label> <span class="text-xs mt-2" style="color:#a09a8e;">Upload Photo</span>
+       <div class="error-msg" id="photoError">
+        Please upload a profile photo
+       </div>
+      </div><!-- Full Name -->
+      <div class="mb-4"><label for="fullName" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Full Name <span style="color:#ef4444;">*</span></label> <input type="text" id="fullName" class="form-input" placeholder="John Doe">
+       <div class="error-msg" id="fullNameError">
+        Please enter your full name (letters and spaces only)
+       </div>
+      </div><!-- Email -->
+      <div class="mb-4"><label for="email" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Email Address <span style="color:#ef4444;">*</span></label> <input type="email" id="email" class="form-input" placeholder="john@example.com">
+       <div class="error-msg" id="emailError">
+        Please enter a valid email address
+       </div>
+      </div><!-- Password -->
+      <div class="mb-4"><label for="password" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Password <span style="color:#ef4444;">*</span></label>
+       <div class="relative"><input type="password" id="password" class="form-input pr-12" placeholder="Min 8 chars, 1 uppercase, 1 number"> <button type="button" id="togglePw" class="absolute right-3 top-1/2 -translate-y-1/2" style="color:#a09a8e; background:none; border:none; cursor:pointer;"> <i data-lucide="eye" style="width:20px;height:20px;"></i> </button>
+       </div>
+       <div class="error-msg" id="passwordError">
+        Min 8 characters, 1 uppercase letter, 1 number
+       </div>
+      </div><!-- Phone -->
+      <div class="mb-4"><label for="phone" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Phone Number <span style="color:#ef4444;">*</span></label> <input type="tel" id="phone" class="form-input" placeholder="+1 234 567 8901">
+       <div class="error-msg" id="phoneError">
+        Enter a valid phone number (10+ digits)
+       </div>
+      </div><!-- DOB & Gender row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+       <div><label for="dob" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Date of Birth <span style="color:#ef4444;">*</span></label> <input type="date" id="dob" class="form-input">
+        <div class="error-msg" id="dobError">
+         Please select your date of birth
+        </div>
+       </div>
+       <div>
+        <fieldset><legend class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Gender <span style="color:#ef4444;">*</span></legend>
+         <div class="flex gap-3"><label class="radio-label flex-1" id="genderMaleLabel"> <input type="radio" name="gender" value="Male"> Male </label> <label class="radio-label flex-1" id="genderFemaleLabel"> <input type="radio" name="gender" value="Female"> Female </label>
+         </div>
+         <div class="error-msg" id="genderError">
+          Please select your gender
+         </div>
+        </fieldset>
+       </div>
+      </div>
+     </div><!-- Address -->
+     <div class="section-card animate-in" style="animation-delay:0.1s;">
+      <div class="section-title">
+       <i data-lucide="map-pin" style="width:18px;height:18px;color:#8b7e6a;"></i> Address Details
+      </div>
+      <div class="mb-4"><label for="address" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Address <span style="color:#ef4444;">*</span></label> <textarea id="address" class="form-input" rows="3" placeholder="Your full address"></textarea>
+       <div class="error-msg" id="addressError">
+        Please enter your address
+       </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+       <div><label for="city" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">City <span style="color:#ef4444;">*</span></label> <input type="text" id="city" class="form-input" placeholder="New York">
+        <div class="error-msg" id="cityError">
+         Please enter your city
+        </div>
+       </div>
+       <div><label for="state" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">State <span style="color:#ef4444;">*</span></label> <input type="text" id="state" class="form-input" placeholder="California">
+        <div class="error-msg" id="stateError">
+         Please enter your state
+        </div>
+       </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+       <div><label for="country" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Country <span style="color:#ef4444;">*</span></label> <select id="country" class="form-input" style="cursor:pointer;"> <option value="">Select Country</option> <option>United States</option><option>United Kingdom</option><option>Canada</option> <option>Australia</option><option>India</option><option>Germany</option> <option>France</option><option>Japan</option><option>Brazil</option><option>Other</option> </select>
+        <div class="error-msg" id="countryError">
+         Please select your country
+        </div>
+       </div>
+       <div><label for="pincode" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Pincode <span style="color:#ef4444;">*</span></label> <input type="text" id="pincode" class="form-input" placeholder="10001">
+        <div class="error-msg" id="pincodeError">
+         Enter a valid pincode (4-10 digits)
+        </div>
+       </div>
+      </div>
+     </div><!-- Hobbies & Skills -->
+     <div class="section-card animate-in" style="animation-delay:0.15s;">
+      <div class="section-title">
+       <i data-lucide="sparkles" style="width:18px;height:18px;color:#8b7e6a;"></i> Interests &amp; Skills
+      </div>
+      <div class="mb-5"><label class="block text-sm font-medium mb-2" style="color:#4a4639;">Hobbies <span style="color:#ef4444;">*</span> <span class="font-normal text-xs" style="color:#a09a8e;">(select at least 2)</span></label>
+       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="hobbiesGrid"><!-- Populated by JS -->
+       </div>
+       <div class="error-msg" id="hobbiesError">
+        Please select at least 2 hobbies
+       </div>
+      </div>
+      <div class="mb-4"><label class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Skills <span style="color:#ef4444;">*</span> <span class="font-normal text-xs" style="color:#a09a8e;">(select at least 1)</span></label>
+       <div class="multi-select-container" id="skillsContainer">
+        <div class="form-input multi-select-display" id="skillsDisplay"><span id="skillsPlaceholder" style="color:#a09a8e;">Click to select skills</span>
+        </div>
+        <div class="dropdown-list" id="skillsDropdown"></div>
+       </div>
+       <div class="error-msg" id="skillsError">
+        Please select at least 1 skill
+       </div>
+      </div>
+     </div><!-- Online Presence -->
+     <div class="section-card animate-in" style="animation-delay:0.2s;">
+      <div class="section-title">
+       <i data-lucide="globe" style="width:18px;height:18px;color:#8b7e6a;"></i> Online Presence
+      </div>
+      <div class="mb-4"><label for="linkedin" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">LinkedIn Profile</label> <input type="url" id="linkedin" class="form-input" placeholder="https://linkedin.com/in/yourprofile">
+       <div class="error-msg" id="linkedinError">
+        Please enter a valid URL
+       </div>
+      </div>
+      <div class="mb-4"><label for="portfolio" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">Portfolio Website</label> <input type="url" id="portfolio" class="form-input" placeholder="https://yourportfolio.com">
+       <div class="error-msg" id="portfolioError">
+        Please enter a valid URL
+       </div>
+      </div>
+      <div class="mb-4"><label for="about" class="block text-sm font-medium mb-1.5" style="color:#4a4639;">About Yourself <span style="color:#ef4444;">*</span></label> <textarea id="about" class="form-input" rows="4" placeholder="Tell us about yourself..." maxlength="500"></textarea>
+       <div class="flex justify-between items-center">
+        <div class="error-msg" id="aboutError">
+         Please write at least 20 characters about yourself
+        </div><span id="aboutCount" class="text-xs" style="color:#a09a8e;">0/500</span>
+       </div>
+      </div>
+     </div><!-- Buttons -->
+     <div class="flex flex-col sm:flex-row gap-3 justify-center mt-6 mb-10 animate-in" style="animation-delay:0.25s;"><button type="submit" class="btn-submit" id="submitBtn"> <span class="flex items-center justify-center gap-2"><i data-lucide="send" style="width:18px;height:18px;"></i> <span id="submitBtnText">Submit</span></span> </button> <button type="button" class="btn-reset" id="resetBtn"> <span class="flex items-center justify-center gap-2"><i data-lucide="rotate-ccw" style="width:18px;height:18px;"></i> Reset</span> </button>
+     </div>
+    </form>
+   </div>
+   <div class="toast" id="toast"></div>
+  </div>
+  <script>
+  // Config & SDK
+  const defaultConfig = {
+    form_title: 'Registration Form',
+    submit_text: 'Submit',
+    background_color: '#f5f3ee',
+    surface_color: '#ffffff',
+    text_color: '#2d2a24',
+    primary_action_color: '#5c5345',
+    secondary_action_color: '#8b7e6a',
+    font_family: 'DM Sans',
+    font_size: 16
+  };
+
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+      const c = { ...defaultConfig, ...config };
+      document.getElementById('formTitle').textContent = c.form_title;
+      document.getElementById('submitBtnText').textContent = c.submit_text;
+
+      const app = document.getElementById('app');
+      app.style.background = `linear-gradient(145deg, ${c.background_color} 0%, ${adjustColor(c.background_color, -10)} 100%)`;
+
+      document.querySelectorAll('.section-card').forEach(el => el.style.background = c.surface_color);
+      document.getElementById('formTitle').style.color = c.text_color;
+
+      const submitBtn = document.querySelector('.btn-submit');
+      submitBtn.style.background = c.primary_action_color;
+
+      const resetBtn = document.querySelector('.btn-reset');
+      resetBtn.style.color = c.secondary_action_color;
+      resetBtn.style.borderColor = c.secondary_action_color;
+
+      document.querySelectorAll('.section-title').forEach(el => el.style.color = c.text_color);
+      document.querySelectorAll('label, legend').forEach(el => {
+        if (!el.classList.contains('radio-label') && !el.classList.contains('checkbox-label') && !el.classList.contains('photo-upload'))
+          el.style.color = c.text_color;
+      });
+
+      const ff = `${c.font_family}, DM Sans, sans-serif`;
+      document.body.style.fontFamily = ff;
+      const bs = c.font_size;
+      document.getElementById('formTitle').style.fontSize = `${bs * 1.9}px`;
+      document.querySelectorAll('.form-input').forEach(el => el.style.fontSize = `${bs * 0.95}px`);
+      document.querySelectorAll('.section-title').forEach(el => el.style.fontSize = `${bs * 1.05}px`);
+    },
+    mapToCapabilities: (config) => {
+      const c = { ...defaultConfig, ...config };
+      const makeColor = (key) => ({
+        get: () => c[key] || defaultConfig[key],
+        set: (v) => { c[key] = v; window.elementSdk.setConfig({ [key]: v }); }
+      });
+      return {
+        recolorables: [
+          makeColor('background_color'),
+          makeColor('surface_color'),
+          makeColor('text_color'),
+          makeColor('primary_action_color'),
+          makeColor('secondary_action_color')
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => c.font_family || defaultConfig.font_family,
+          set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => c.font_size || defaultConfig.font_size,
+          set: (v) => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      };
+    },
+    mapToEditPanelValues: (config) => {
+      const c = { ...defaultConfig, ...config };
+      return new Map([
+        ['form_title', c.form_title],
+        ['submit_text', c.submit_text]
+      ]);
+    }
+  });
+
+  function adjustColor(hex, amt) {
+    hex = hex.replace('#','');
+    let r = Math.max(0, Math.min(255, parseInt(hex.substring(0,2),16) + amt));
+    let g = Math.max(0, Math.min(255, parseInt(hex.substring(2,4),16) + amt));
+    let b = Math.max(0, Math.min(255, parseInt(hex.substring(4,6),16) + amt));
+    return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+  }
+
+  // Data
+  const hobbies = ['Reading', 'Traveling', 'Cooking', 'Gaming', 'Music', 'Sports', 'Photography', 'Painting', 'Coding'];
+  const skills = ['JavaScript', 'Python', 'React', 'Node.js', 'CSS', 'HTML', 'Java', 'SQL', 'TypeScript', 'Git', 'Docker', 'AWS'];
+  let selectedHobbies = new Set();
+  let selectedSkills = new Set();
+
+  // Build hobbies
+  const hobbiesGrid = document.getElementById('hobbiesGrid');
+  hobbies.forEach(h => {
+    const lbl = document.createElement('label');
+    lbl.className = 'checkbox-label text-sm';
+    lbl.innerHTML = `<input type="checkbox" value="${h}"> ${h}`;
+    lbl.querySelector('input').addEventListener('change', (e) => {
+      if (e.target.checked) selectedHobbies.add(h); else selectedHobbies.delete(h);
+      lbl.classList.toggle('selected', e.target.checked);
+      validateField('hobbies');
+    });
+    hobbiesGrid.appendChild(lbl);
+  });
+
+  // Build skills dropdown
+  const skillsDropdown = document.getElementById('skillsDropdown');
+  const skillsDisplay = document.getElementById('skillsDisplay');
+  skills.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'dropdown-item';
+    div.textContent = s;
+    div.addEventListener('click', () => {
+      if (selectedSkills.has(s)) selectedSkills.delete(s); else selectedSkills.add(s);
+      div.classList.toggle('selected', selectedSkills.has(s));
+      renderSkillTags();
+      validateField('skills');
+    });
+    skillsDropdown.appendChild(div);
+  });
+
+  skillsDisplay.addEventListener('click', (e) => {
+    if (e.target.closest('.skill-tag button')) return;
+    skillsDropdown.classList.toggle('open');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!document.getElementById('skillsContainer').contains(e.target))
+      skillsDropdown.classList.remove('open');
+  });
+
+  function renderSkillTags() {
+    const placeholder = document.getElementById('skillsPlaceholder');
+    skillsDisplay.querySelectorAll('.skill-tag').forEach(t => t.remove());
+    if (selectedSkills.size === 0) { placeholder.style.display = ''; return; }
+    placeholder.style.display = 'none';
+    selectedSkills.forEach(s => {
+      const tag = document.createElement('span');
+      tag.className = 'skill-tag';
+      tag.innerHTML = `${s} <button type="button" aria-label="Remove ${s}">&times;</button>`;
+      tag.querySelector('button').addEventListener('click', () => {
+        selectedSkills.delete(s);
+        skillsDropdown.querySelectorAll('.dropdown-item').forEach(di => {
+          if (di.textContent === s) di.classList.remove('selected');
+        });
+        renderSkillTags();
+        validateField('skills');
+      });
+      skillsDisplay.insertBefore(tag, placeholder);
+    });
+  }
+
+  // Photo upload
+  const photoInput = document.getElementById('photoInput');
+  const photoPreview = document.getElementById('photoPreview');
+  const photoPlaceholder = document.getElementById('photoPlaceholder');
+  photoInput.addEventListener('change', () => {
+    const file = photoInput.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        photoPreview.src = e.target.result;
+        photoPreview.classList.remove('hidden');
+        photoPlaceholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+    validateField('photo');
+  });
+
+  // Toggle password
+  document.getElementById('togglePw').addEventListener('click', () => {
+    const pw = document.getElementById('password');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+
+  // About counter
+  document.getElementById('about').addEventListener('input', () => {
+    document.getElementById('aboutCount').textContent = `${document.getElementById('about').value.length}/500`;
+    validateField('about');
+  });
+
+  // Gender radio styling
+  document.querySelectorAll('input[name="gender"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('genderMaleLabel').classList.toggle('selected', document.querySelector('input[name="gender"][value="Male"]').checked);
+      document.getElementById('genderFemaleLabel').classList.toggle('selected', document.querySelector('input[name="gender"][value="Female"]').checked);
+      validateField('gender');
+    });
+  });
+
+  // Validation
+  const validators = {
+    fullName: () => /^[a-zA-Z\s]{2,}$/.test(document.getElementById('fullName').value.trim()),
+    email: () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('email').value.trim()),
+    password: () => /^(?=.*[A-Z])(?=.*\d).{8,}$/.test(document.getElementById('password').value),
+    phone: () => /^\+?[\d\s-]{10,}$/.test(document.getElementById('phone').value.trim()),
+    dob: () => !!document.getElementById('dob').value,
+    gender: () => !!document.querySelector('input[name="gender"]:checked'),
+    address: () => document.getElementById('address').value.trim().length >= 5,
+    city: () => document.getElementById('city').value.trim().length >= 2,
+    state: () => document.getElementById('state').value.trim().length >= 2,
+    country: () => document.getElementById('country').value !== '',
+    pincode: () => /^\d{4,10}$/.test(document.getElementById('pincode').value.trim()),
+    hobbies: () => selectedHobbies.size >= 2,
+    skills: () => selectedSkills.size >= 1,
+    linkedin: () => { const v = document.getElementById('linkedin').value.trim(); return !v || /^https?:\/\/.+/.test(v); },
+    portfolio: () => { const v = document.getElementById('portfolio').value.trim(); return !v || /^https?:\/\/.+/.test(v); },
+    about: () => document.getElementById('about').value.trim().length >= 20,
+    photo: () => true // optional
+  };
+
+  const fieldToInput = {
+    fullName: 'fullName', email: 'email', password: 'password', phone: 'phone',
+    dob: 'dob', address: 'address', city: 'city', state: 'state',
+    country: 'country', pincode: 'pincode', linkedin: 'linkedin',
+    portfolio: 'portfolio', about: 'about'
+  };
+
+  function validateField(name) {
+    const valid = validators[name]();
+    const errEl = document.getElementById(`${name}Error`);
+    if (errEl) errEl.classList.toggle('visible', !valid);
+    const inputEl = document.getElementById(fieldToInput[name]);
+    if (inputEl) {
+      inputEl.classList.toggle('field-error', !valid);
+      inputEl.classList.toggle('success-border', valid);
+    }
+    return valid;
+  }
+
+  // Inline validation on blur
+  Object.keys(fieldToInput).forEach(name => {
+    const el = document.getElementById(fieldToInput[name]);
+    if (el) el.addEventListener('blur', () => validateField(name));
+  });
+
+  // Submit
+  document.getElementById('regForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let allValid = true;
+    Object.keys(validators).forEach(name => {
+      if (!validateField(name)) allValid = false;
+    });
+    if (allValid) {
+      showToast('Form submitted successfully! 🎉', 'success');
+    } else {
+      showToast('Please fix the errors above', 'error');
+      const firstErr = document.querySelector('.error-msg.visible');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  // Reset
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('regForm').reset();
+    selectedHobbies.clear(); selectedSkills.clear();
+    document.querySelectorAll('.checkbox-label, .radio-label').forEach(l => l.classList.remove('selected'));
+    document.querySelectorAll('.dropdown-item').forEach(d => d.classList.remove('selected'));
+    renderSkillTags();
+    document.querySelectorAll('.error-msg').forEach(e => e.classList.remove('visible'));
+    document.querySelectorAll('.form-input').forEach(i => { i.classList.remove('field-error','success-border'); });
+    photoPreview.classList.add('hidden'); photoPreview.src = '';
+    photoPlaceholder.classList.remove('hidden');
+    document.getElementById('aboutCount').textContent = '0/500';
+    showToast('Form reset successfully', 'success');
+  });
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e1470087491c6ab',t:'MTc3NDM0MjMyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
